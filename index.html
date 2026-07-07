@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aditya Mali — ML &amp; Data Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#0A0E14;
+    --bg-panel:#121926;
+    --bg-panel-2:#161f2e;
+    --border-subtle:#212c3d;
+    --text-primary:#E8EEF4;
+    --text-muted:#8996A6;
+    --accent-cyan:#5EEAD4;
+    --accent-violet:#A78BFA;
+    --radius:14px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg-deep);
+    background-image:
+      radial-gradient(rgba(94,234,212,0.06) 1px, transparent 1px);
+    background-size:28px 28px;
+    color:var(--text-primary);
+    font-family:'Inter',sans-serif;
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.display{font-family:'Space Grotesk',sans-serif;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  a{color:inherit; text-decoration:none;}
+  ::selection{background:var(--accent-cyan); color:#04121A;}
+
+  ::-webkit-scrollbar{width:10px;}
+  ::-webkit-scrollbar-track{background:var(--bg-deep);}
+  ::-webkit-scrollbar-thumb{background:var(--border-subtle); border-radius:6px;}
+  ::-webkit-scrollbar-thumb:hover{background:var(--accent-cyan);}
+  html{scrollbar-color:var(--border-subtle) var(--bg-deep); scrollbar-width:thin;}
+
+  /* ---------- Boot screen ---------- */
+  #boot{
+    position:fixed; inset:0; z-index:999; background:#05080C;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono',monospace; color:var(--accent-cyan);
+    font-size:0.95rem; transition:opacity 0.5s ease, visibility 0.5s ease;
+  }
+  #boot pre{white-space:pre-wrap; max-width:520px; padding:0 24px;}
+  #boot .b-caret{display:inline-block; width:8px; height:1em; background:var(--accent-cyan); vertical-align:text-bottom; animation:blink 0.9s step-end infinite;}
+  #boot.hidden{opacity:0; visibility:hidden; pointer-events:none;}
+  body.boot-active{overflow:hidden;}
+
+  /* ---------- Nav ---------- */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:18px 6vw;
+    background:rgba(10,14,20,0.75);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border-subtle);
+  }
+  nav .logo{font-weight:600; font-size:1.05rem; letter-spacing:0.5px;}
+  nav .logo span{color:var(--accent-cyan);}
+  nav ul{list-style:none; display:flex; gap:28px;}
+  nav ul li a{
+    font-size:0.88rem; color:var(--text-muted); font-weight:500;
+    transition:color 0.2s;
+  }
+  nav ul li a:hover, nav ul li a:focus-visible{color:var(--accent-cyan); outline:none;}
+  .nav-toggle{display:none; background:none; border:none; color:var(--text-primary); font-size:1.4rem; cursor:pointer;}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;
+    min-height:100vh;
+    display:flex; align-items:center; justify-content:center;
+    text-align:center;
+    padding:120px 6vw 60px;
+  }
+  #netCanvas{position:absolute; inset:0; width:100%; height:100%; opacity:0.55;}
+  .hero-content{position:relative; z-index:2; max-width:780px;}
+  .cursor{animation:blink 1s step-end infinite;}
+  @keyframes blink{50%{opacity:0;}}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace; font-size:0.8rem; color:var(--accent-cyan);
+    letter-spacing:1.5px; text-transform:uppercase; margin-bottom:18px; display:inline-block;
+    border:1px solid rgba(94,234,212,0.3); padding:6px 14px; border-radius:999px;
+    background:rgba(94,234,212,0.06);
+  }
+  .hero h1{
+    font-size:clamp(2.4rem, 6vw, 4.2rem);
+    font-weight:700; line-height:1.05; margin-bottom:20px;
+    background:linear-gradient(120deg, var(--text-primary) 40%, var(--accent-cyan));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p.sub{color:var(--text-muted); font-size:1.1rem; max-width:600px; margin:0 auto 34px;}
+  .hero .cta-row{display:flex; gap:16px; justify-content:center; flex-wrap:wrap;}
+  .btn{
+    padding:13px 26px; border-radius:10px; font-weight:600; font-size:0.95rem;
+    transition:transform 0.2s, box-shadow 0.2s; display:inline-block; cursor:pointer;
+  }
+  .btn-primary{background:var(--accent-cyan); color:#04121A;}
+  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 8px 24px rgba(94,234,212,0.25);}
+  .btn-outline{border:1px solid var(--border-subtle); color:var(--text-primary);}
+  .btn-outline:hover{border-color:var(--accent-cyan); color:var(--accent-cyan); transform:translateY(-2px);}
+
+  section{padding:100px 6vw; max-width:1180px; margin:0 auto;}
+  .section-head{margin-bottom:48px;}
+  .section-head .tag{
+    font-family:'JetBrains Mono',monospace; color:var(--accent-violet); font-size:0.8rem;
+    letter-spacing:1.5px; text-transform:uppercase; margin-bottom:10px; display:block;
+  }
+  .section-head h2{font-size:clamp(1.8rem,3.5vw,2.6rem); font-weight:600;}
+
+  /* ---------- About ---------- */
+  .about-grid{display:grid; grid-template-columns:1.3fr 1fr; gap:60px; align-items:start;}
+  .about-grid p{color:var(--text-muted); font-size:1.05rem; margin-bottom:18px;}
+  .facts{
+    display:flex; flex-direction:column; gap:0; background:#0d1219;
+    border:1px solid var(--border-subtle); border-radius:10px; padding:20px 22px;
+  }
+  .facts-prompt{color:var(--accent-violet); font-size:0.82rem; opacity:0.85;}
+  .fact{
+    display:flex; justify-content:space-between; gap:16px; padding:9px 0;
+    font-family:'JetBrains Mono',monospace; font-size:0.86rem;
+  }
+  .fact .k{color:var(--accent-violet);}
+  .fact .v{color:var(--text-primary); text-align:right;}
+
+  /* ---------- Skills ---------- */
+  .skill-group{margin-bottom:34px;}
+  .skill-group h3{
+    font-size:0.95rem; color:var(--accent-cyan); margin-bottom:14px;
+    font-family:'JetBrains Mono',monospace; font-weight:500;
+  }
+  .chip-row{display:flex; flex-wrap:wrap; gap:10px;}
+  .chip{
+    padding:8px 16px; border-radius:8px; background:var(--bg-panel);
+    border:1px solid var(--border-subtle); font-size:0.88rem; color:var(--text-primary);
+    transition:border-color 0.2s, transform 0.2s;
+  }
+  .chip:hover{border-color:var(--accent-cyan); transform:translateY(-2px);}
+
+  /* ---------- Projects ---------- */
+  .project-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:24px;}
+  .card{
+    background:var(--bg-panel); border:1px solid var(--border-subtle); border-radius:var(--radius);
+    padding:28px; display:flex; flex-direction:column; gap:14px;
+    transition:transform 0.25s, border-color 0.25s;
+  }
+  .card:hover{transform:translateY(-4px); border-color:rgba(94,234,212,0.4);}
+  .card-file{
+    font-size:0.75rem; color:var(--text-muted); display:flex; align-items:center; gap:7px;
+    margin-bottom:2px;
+  }
+  .file-dot{width:7px; height:7px; border-radius:50%; background:var(--accent-cyan); box-shadow:0 0 6px var(--accent-cyan); flex-shrink:0;}
+  .card h3{font-size:1.2rem; font-weight:600;}
+  .card ul{padding-left:18px; color:var(--text-muted); font-size:0.92rem; display:flex; flex-direction:column; gap:6px;}
+  .tag-row{display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; padding-top:8px;}
+  .tag{
+    font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:var(--accent-violet);
+    background:rgba(167,139,250,0.08); border:1px solid rgba(167,139,250,0.25);
+    padding:4px 10px; border-radius:6px;
+  }
+
+  /* ---------- Education / Coursework ---------- */
+  .edu-card{
+    background:var(--bg-panel); border:1px solid var(--border-subtle); border-radius:var(--radius);
+    padding:32px; margin-bottom:36px;
+  }
+  .edu-card h3{font-size:1.3rem; margin-bottom:6px;}
+  .edu-card .meta{color:var(--text-muted); font-size:0.92rem; margin-bottom:4px;}
+  .edu-card .cgpa{color:var(--accent-cyan); font-family:'JetBrains Mono',monospace; font-size:0.9rem;}
+  .pill-list{display:flex; flex-wrap:wrap; gap:10px;}
+  .pill-list span{
+    padding:7px 14px; border-radius:999px; background:var(--bg-panel-2);
+    border:1px solid var(--border-subtle); font-size:0.85rem; color:var(--text-muted);
+  }
+
+  /* ---------- Contact ---------- */
+  .contact-box{
+    background:linear-gradient(135deg, var(--bg-panel), var(--bg-panel-2));
+    border:1px solid var(--border-subtle); border-radius:20px;
+    padding:60px 6vw; text-align:center;
+  }
+  .contact-box h2{font-size:clamp(1.8rem,4vw,2.6rem); margin-bottom:16px;}
+  .contact-box p{color:var(--text-muted); margin-bottom:36px; max-width:500px; margin-left:auto; margin-right:auto;}
+  .contact-links{display:flex; gap:18px; justify-content:center; flex-wrap:wrap;}
+  .contact-links a{
+    display:flex; align-items:center; gap:8px;
+    padding:12px 20px; border-radius:10px; border:1px solid var(--border-subtle);
+    font-size:0.9rem; font-weight:500; transition:all 0.2s;
+  }
+  .contact-links a:hover{border-color:var(--accent-cyan); color:var(--accent-cyan); transform:translateY(-2px);}
+
+  footer{text-align:center; padding:30px; color:var(--text-muted); font-size:0.85rem; font-family:'JetBrains Mono',monospace;}
+
+  @media (max-width:820px){
+    .about-grid{grid-template-columns:1fr;}
+    nav ul{
+      position:fixed; top:64px; right:0; left:0; background:var(--bg-panel);
+      flex-direction:column; padding:20px 6vw; gap:18px; border-bottom:1px solid var(--border-subtle);
+      transform:translateY(-150%); transition:transform 0.3s; 
+    }
+    nav ul.open{transform:translateY(0);}
+    .nav-toggle{display:block;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    #netCanvas{display:none;}
+  }
+
+  /* ---------- Scroll reveal ---------- */
+  .reveal{opacity:0; transform:translateY(24px); transition:opacity 0.7s ease, transform 0.7s ease;}
+  .reveal.visible{opacity:1; transform:translateY(0);}
+
+  /* ---------- Card tilt ---------- */
+  .card{will-change:transform;}
+
+  /* ---------- Playground (TF-Playground inspired) ---------- */
+  :root{ --tf-orange:#F2994A; --tf-blue:#4C8DF6; }
+  .playground{
+    background:#0d1219; border:1px solid var(--border-subtle); border-radius:var(--radius);
+    padding:28px; margin-bottom:40px;
+  }
+  .playground-head{display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px; margin-bottom:22px;}
+  .playground-head h3{font-size:1.25rem; font-weight:600;}
+  .playground-head h3 .mono{color:var(--text-muted); font-size:0.75rem; font-weight:400; display:block; margin-top:4px; letter-spacing:0.5px;}
+  .playground-head p{color:var(--text-muted); font-size:0.9rem; max-width:420px;}
+  .playground-head .legend{display:flex; gap:16px; font-size:0.82rem; color:var(--text-muted); font-family:'JetBrains Mono',monospace;}
+  .legend .dot{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px;}
+
+  .playground-body{
+    display:grid; grid-template-columns:150px 1fr 190px; gap:0;
+    background:#080c12; border:1px solid var(--border-subtle); border-radius:10px; overflow:hidden;
+  }
+  .pg-col{padding:16px; display:flex; flex-direction:column; align-items:center; justify-content:center;}
+  .pg-col-net{border-right:1px solid var(--border-subtle);}
+  .pg-col-loss{border-left:1px solid var(--border-subtle); justify-content:flex-start; padding-top:20px;}
+  .pg-label{
+    font-family:'JetBrains Mono',monospace; font-size:0.68rem; letter-spacing:1px; text-transform:uppercase;
+    color:var(--text-muted); margin-bottom:10px; text-align:center;
+  }
+  #netDiagram{width:100%; height:auto;}
+  #netDiagram .node-label{font-family:'JetBrains Mono',monospace; font-size:9px; fill:var(--text-muted);}
+  #mlCanvas{
+    width:100%; height:320px; display:block; touch-action:none; cursor:crosshair; background:#0a0f18;
+  }
+  #lossCanvas{width:100%; height:100px; background:#0a0f18; border-radius:6px; border:1px solid var(--border-subtle);}
+  .pg-stat{font-family:'JetBrains Mono',monospace; font-size:0.75rem; color:var(--text-muted); margin-top:8px; display:flex; justify-content:space-between; width:100%;}
+  .pg-stat b{color:var(--text-primary); font-weight:500;}
+
+  .playground-controls{
+    display:flex; align-items:center; gap:14px; margin-top:18px; flex-wrap:wrap;
+  }
+  .playground-controls button{padding:10px 20px; font-size:0.88rem;}
+  #mlStatus{color:var(--accent-cyan); font-size:0.85rem;}
+
+  @media (max-width:820px){
+    .playground-body{grid-template-columns:1fr;}
+    .pg-col-net{border-right:none; border-bottom:1px solid var(--border-subtle);}
+    .pg-col-loss{border-left:none; border-top:1px solid var(--border-subtle);}
+  }
+</style>
+</head>
+<body class="boot-active">
+
+<div id="boot">
+  <pre id="bootText"></pre>
+</div>
+
+<nav>
+  <div class="logo">AM<span>.</span>dev</div>
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">☰</button>
+  <ul id="navMenu">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <canvas id="netCanvas"></canvas>
+  <div class="hero-content">
+    <span class="eyebrow mono">model_status: <span id="typed"></span><span class="cursor">|</span></span>
+    <h1>Aditya Mali</h1>
+    <p class="sub">CS undergrad at NIT Jalandhar, building predictive models and data pipelines — from raw data to deployable insight.</p>
+    <div class="cta-row">
+      <a href="#projects" class="btn btn-primary">View Projects</a>
+      <a href="Aditya_Mali_Resume.pdf" class="btn btn-outline" target="_blank" rel="noopener">Download Resume</a>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="section-head reveal">
+    <span class="tag"># 01 — about.py</span>
+    <h2>Turning data into decisions</h2>
+  </div>
+  <div class="about-grid">
+    <div>
+      <p>I'm a Computer Science undergraduate at NIT Jalandhar with a strong interest in Artificial Intelligence, Machine Learning, Data Analytics, and Predictive Modeling.</p>
+      <p>I'm skilled in Python, SQL, data preprocessing, exploratory data analysis (EDA), statistics, and building end-to-end machine learning pipelines — and I'm passionate about solving real-world problems through AI-driven solutions.</p>
+      <p>I'm currently looking for internship opportunities where I can apply and grow these skills on real datasets and real problems.</p>
+    </div>
+    <div class="facts">
+      <div class="facts-prompt mono">In [1]: <span style="color:var(--accent-cyan)">print</span>(engineer.profile)</div>
+      <div class="fact"><span class="k">'location'</span><span class="v">'Indore, Madhya Pradesh'</span></div>
+      <div class="fact"><span class="k">'institute'</span><span class="v">'NIT Jalandhar'</span></div>
+      <div class="fact"><span class="k">'degree'</span><span class="v">'B.Tech, CSE (4th sem)'</span></div>
+      <div class="fact"><span class="k">'cgpa'</span><span class="v">7.16</span></div>
+      <div class="fact"><span class="k">'focus'</span><span class="v">['AI', 'ML', 'Data Analytics']</span></div>
+      <div class="fact"><span class="k">'languages'</span><span class="v">['English', 'Hindi']</span></div>
+      <div class="facts-prompt mono" style="margin-top:14px;">Out[1]: <span style="color:var(--accent-cyan)">Engineer(status='internship_ready')</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="section-head reveal">
+    <span class="tag"># 02 — skills.py</span>
+    <h2>Toolbox</h2>
+  </div>
+
+  <div class="skill-group">
+    <h3>Programming Languages</h3>
+    <div class="chip-row">
+      <span class="chip">Python</span><span class="chip">SQL</span><span class="chip">C++</span>
+    </div>
+  </div>
+
+  <div class="skill-group">
+    <h3>AI &amp; Machine Learning</h3>
+    <div class="chip-row">
+      <span class="chip">Predictive Modeling</span><span class="chip">Classification</span>
+      <span class="chip">Regression</span><span class="chip">Deep Learning</span>
+      <span class="chip">Computer Vision</span><span class="chip">Feature Engineering</span>
+      <span class="chip">Model Evaluation</span><span class="chip">Model Optimization</span>
+      <span class="chip">Neural Networks</span>
+    </div>
+  </div>
+
+  <div class="skill-group">
+    <h3>Data Analytics</h3>
+    <div class="chip-row">
+      <span class="chip">Data Cleaning</span><span class="chip">Data Preprocessing</span>
+      <span class="chip">EDA</span><span class="chip">Data Visualization</span>
+      <span class="chip">Statistical Analysis</span>
+    </div>
+  </div>
+
+  <div class="skill-group">
+    <h3>Libraries &amp; Frameworks</h3>
+    <div class="chip-row">
+      <span class="chip">Pandas</span><span class="chip">NumPy</span><span class="chip">Matplotlib</span>
+      <span class="chip">Seaborn</span><span class="chip">Scikit-learn</span>
+      <span class="chip">TensorFlow</span><span class="chip">PyTorch</span>
+    </div>
+  </div>
+
+  <div class="skill-group">
+    <h3>Database &amp; Tools</h3>
+    <div class="chip-row">
+      <span class="chip">SQL Joins</span><span class="chip">Aggregations</span><span class="chip">Data Filtering</span>
+      <span class="chip">Git</span><span class="chip">GitHub</span><span class="chip">Jupyter Notebook</span>
+      <span class="chip">Google Colab</span><span class="chip">MS Excel</span><span class="chip">Google Sheets</span>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="section-head reveal">
+    <span class="tag"># 03 — projects.py</span>
+    <h2>Things I've built</h2>
+  </div>
+  <div class="playground reveal">
+    <div class="playground-head">
+      <div>
+        <h3>Train a live classifier — right here
+          <span class="mono">a single neuron, trained in your browser via gradient descent</span>
+        </h3>
+        <p>Click to drop points, then hit Train. Watch the weights, the decision boundary, and the loss curve move together — live.</p>
+      </div>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--tf-orange);"></span>Class A (left click)</span>
+        <span><span class="dot" style="background:var(--tf-blue);"></span>Class B (right click)</span>
+      </div>
+    </div>
+
+    <div class="playground-body">
+      <div class="pg-col pg-col-net">
+        <div class="pg-label">Network</div>
+        <svg id="netDiagram" viewBox="0 0 140 180" xmlns="http://www.w3.org/2000/svg">
+          <line id="wLine1" x1="20" y1="45" x2="110" y2="90" stroke="#4C8DF6" stroke-width="1.5"/>
+          <line id="wLine2" x1="20" y1="135" x2="110" y2="90" stroke="#4C8DF6" stroke-width="1.5"/>
+          <circle cx="20" cy="45" r="11" fill="#121926" stroke="#5EEAD4" stroke-width="1.5"/>
+          <text x="20" y="49" text-anchor="middle" class="node-label">x₁</text>
+          <circle cx="20" cy="135" r="11" fill="#121926" stroke="#5EEAD4" stroke-width="1.5"/>
+          <text x="20" y="139" text-anchor="middle" class="node-label">x₂</text>
+          <circle cx="110" cy="90" r="13" fill="#121926" stroke="#A78BFA" stroke-width="2"/>
+          <text x="110" y="94" text-anchor="middle" class="node-label" style="font-size:8px;">Σ,σ</text>
+          <text x="110" y="122" text-anchor="middle" class="node-label">output</text>
+        </svg>
+        <div class="pg-stat"><span>w₁</span><b id="w1Val">0.00</b></div>
+        <div class="pg-stat"><span>w₂</span><b id="w2Val">0.00</b></div>
+        <div class="pg-stat"><span>bias</span><b id="bVal">0.00</b></div>
+      </div>
+
+      <div class="pg-col" style="padding:0;">
+        <canvas id="mlCanvas"></canvas>
+      </div>
+
+      <div class="pg-col pg-col-loss">
+        <div class="pg-label">Loss</div>
+        <canvas id="lossCanvas"></canvas>
+        <div class="pg-stat"><span>epoch</span><b id="epochVal">0</b></div>
+        <div class="pg-stat"><span>loss</span><b id="lossVal">–</b></div>
+      </div>
+    </div>
+
+    <div class="playground-controls">
+      <button id="trainBtn" class="btn btn-primary">Train Model</button>
+      <button id="resetBtn" class="btn btn-outline">Reset</button>
+      <span id="mlStatus" class="mono">place a few points of each class to begin</span>
+    </div>
+  </div>
+
+  <div class="project-grid">
+
+    <div class="card reveal">
+      <div class="card-file mono"><span class="file-dot"></span>cat_vs_dog_cnn.py</div>
+      <h3>Cat vs Dog Classification</h3>
+      <ul>
+        <li>Built a CNN to classify images of cats and dogs using deep learning.</li>
+        <li>Used OpenCV for image preprocessing, resizing, and augmentation to improve generalization.</li>
+        <li>Trained and evaluated the model with TensorFlow/PyTorch, tuning hyperparameters for accuracy.</li>
+      </ul>
+      <div class="tag-row"><span class="tag">CNN</span><span class="tag">OpenCV</span><span class="tag">TensorFlow</span><span class="tag">PyTorch</span></div>
+    </div>
+
+    <div class="card reveal">
+      <div class="card-file mono"><span class="file-dot"></span>hr_attrition_pipeline.py</div>
+      <h3>HR Analytics — Employee Attrition Prediction</h3>
+      <ul>
+        <li>Performed EDA on an employee attrition dataset to uncover key attrition drivers.</li>
+        <li>Applied preprocessing, feature engineering, and one-hot encoding for model readiness.</li>
+        <li>Built a predictive pipeline with Logistic Regression, then optimized with Scikit-learn.</li>
+        <li>Derived business insights on satisfaction, salary, promotions, and work history.</li>
+      </ul>
+      <div class="tag-row"><span class="tag">EDA</span><span class="tag">Logistic Regression</span><span class="tag">Scikit-learn</span></div>
+    </div>
+
+    <div class="card reveal">
+      <div class="card-file mono"><span class="file-dot"></span>house_price_regression.py</div>
+      <h3>House Price Prediction</h3>
+      <ul>
+        <li>Developed a regression model to estimate housing prices.</li>
+        <li>Applied data cleaning, feature engineering, and predictive analytics techniques.</li>
+        <li>Improved accuracy through feature selection and standard regression metrics.</li>
+      </ul>
+      <div class="tag-row"><span class="tag">Regression</span><span class="tag">Feature Engineering</span></div>
+    </div>
+
+    <div class="card reveal">
+      <div class="card-file mono"><span class="file-dot"></span>breast_cancer_classifier.py</div>
+      <h3>Breast Cancer Prediction</h3>
+      <ul>
+        <li>Built a classification model for tumor diagnosis prediction.</li>
+        <li>Performed data preprocessing and evaluated performance using classification metrics.</li>
+      </ul>
+      <div class="tag-row"><span class="tag">Classification</span><span class="tag">Healthcare ML</span></div>
+    </div>
+
+    <div class="card reveal">
+      <div class="card-file mono"><span class="file-dot"></span>iris_logistic_regression.py</div>
+      <h3>Iris Flower Classification</h3>
+      <ul>
+        <li>Developed a multiclass Logistic Regression model with train-test split and feature analysis.</li>
+        <li>Evaluated classification accuracy using Scikit-learn.</li>
+      </ul>
+      <div class="tag-row"><span class="tag">Multiclass Classification</span><span class="tag">Scikit-learn</span></div>
+    </div>
+
+  </div>
+</section>
+
+<section id="education">
+  <div class="section-head reveal">
+    <span class="tag"># 04 — education.py</span>
+    <h2>Background</h2>
+  </div>
+  <div class="edu-card reveal">
+    <h3>Dr. B.R. Ambedkar National Institute of Technology, Jalandhar</h3>
+    <p class="meta">Bachelor of Technology in Computer Science and Engineering — 4th Semester</p>
+    <p class="cgpa">CGPA: 7.16 / 10</p>
+  </div>
+
+  <div class="skill-group">
+    <h3>Relevant Coursework</h3>
+    <div class="pill-list">
+      <span>Data Structures &amp; Algorithms</span><span>Object Oriented Programming</span>
+      <span>Database Management Systems</span><span>Machine Learning Fundamentals</span>
+      <span>Deep Learning &amp; Neural Networks</span><span>Data Analytics &amp; Visualization</span>
+      <span>Probability &amp; Statistics</span>
+    </div>
+  </div>
+
+  <br>
+
+  <div class="skill-group">
+    <h3>Core Competencies</h3>
+    <div class="pill-list">
+      <span>Problem Solving</span><span>Analytical Thinking</span><span>Statistics</span>
+      <span>Continuous Learning</span><span>Curiosity</span><span>Technical Documentation</span>
+      <span>Team Collaboration</span><span>Communication</span><span>Critical Thinking</span>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="contact-box reveal">
+    <span class="tag" style="display:inline-block; margin-bottom:16px;"># 05 — contact.py</span>
+    <h2>Let's build something together</h2>
+    <p class="mono" style="color:var(--accent-cyan); font-size:0.85rem; margin-bottom:8px;">&gt;&gt;&gt; engineer.reach_out(you)</p>
+    <p>Open to internships in AI, Machine Learning, and Data Analytics. Reach out — I reply fast.</p>
+    <div class="contact-links">
+      <a href="mailto:maliaditya410@gmail.com">✉ maliaditya410@gmail.com</a>
+      <a href="tel:+918770496150">☎ +91 87704 96150</a>
+      <a href="https://github.com/AdityaMali16" target="_blank" rel="noopener">⌨ GitHub</a>
+      <a href="https://www.linkedin.com/in/aditya-mali" target="_blank" rel="noopener">in LinkedIn</a>
+    </div>
+  </div>
+</section>
+
+<footer>© 2026 Aditya Mali — built with curiosity, caffeine, and a few failed models.</footer>
+
+<script>
+  // ---------- boot sequence ----------
+  (function(){
+    const boot = document.getElementById('boot');
+    const bootText = document.getElementById('bootText');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const lines = [
+      '>>> import aditya_mali as engineer',
+      '>>> engineer.stack',
+      "['python', 'sql', 'pytorch', 'sklearn', 'pandas']",
+      '>>> engineer.status()',
+      "'internship_ready = True'",
+      '>>> engineer.render_portfolio()'
+    ];
+    function finishBoot(){
+      boot.classList.add('hidden');
+      document.body.classList.remove('boot-active');
+      setTimeout(() => boot.remove(), 600);
+    }
+    if(reduceMotion){ finishBoot(); return; }
+    let li = 0, ci = 0, out = '';
+    function typeBoot(){
+      if(li >= lines.length){ setTimeout(finishBoot, 350); return; }
+      const line = lines[li];
+      if(ci <= line.length){
+        bootText.innerHTML = out + line.slice(0, ci) + '<span class="b-caret"></span>';
+        ci++;
+        setTimeout(typeBoot, 18);
+      } else {
+        out += line + '\n';
+        li++; ci = 0;
+        setTimeout(typeBoot, 220);
+      }
+    }
+    typeBoot();
+  })();
+
+  // mobile nav toggle
+  const navToggle = document.getElementById('navToggle');
+  const navMenu = document.getElementById('navMenu');
+  navToggle.addEventListener('click', () => navMenu.classList.toggle('open'));
+  navMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navMenu.classList.remove('open')));
+
+  // neural network canvas animation
+  const canvas = document.getElementById('netCanvas');
+  const ctx = canvas.getContext('2d');
+  let w, h, nodes;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function resize(){
+    w = canvas.width = canvas.offsetWidth;
+    h = canvas.height = canvas.offsetHeight;
+  }
+  function initNodes(){
+    const count = w < 700 ? 32 : 60;
+    nodes = Array.from({length: count}, () => ({
+      x: Math.random()*w, y: Math.random()*h,
+      vx: (Math.random()-0.5)*0.35, vy: (Math.random()-0.5)*0.35,
+      r: Math.random()*1.6 + 1
+    }));
+  }
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    for(const n of nodes){
+      n.x += n.vx; n.y += n.vy;
+      if(n.x < 0 || n.x > w) n.vx *= -1;
+      if(n.y < 0 || n.y > h) n.vy *= -1;
+    }
+    for(let i=0;i<nodes.length;i++){
+      for(let j=i+1;j<nodes.length;j++){
+        const dx = nodes[i].x-nodes[j].x, dy = nodes[i].y-nodes[j].y;
+        const dist = Math.sqrt(dx*dx+dy*dy);
+        if(dist < 140){
+          ctx.strokeStyle = `rgba(94,234,212,${0.12*(1-dist/140)})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(nodes[i].x, nodes[i].y);
+          ctx.lineTo(nodes[j].x, nodes[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+    for(const n of nodes){
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(167,139,250,0.8)';
+      ctx.fill();
+    }
+    if(!reduceMotion) requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', () => { resize(); initNodes(); });
+  resize(); initNodes(); draw();
+
+  // ---------- hero typing effect ----------
+  const typedEl = document.getElementById('typed');
+  const phrases = ['converged', 'trained on real problems', 'ready to deploy', 'open to internships'];
+  let pIdx = 0, cIdx = 0, deleting = false;
+  function typeLoop(){
+    const current = phrases[pIdx];
+    if(!deleting){
+      cIdx++;
+      typedEl.textContent = current.slice(0, cIdx);
+      if(cIdx === current.length){ deleting = true; setTimeout(typeLoop, 1400); return; }
+    } else {
+      cIdx--;
+      typedEl.textContent = current.slice(0, cIdx);
+      if(cIdx === 0){ deleting = false; pIdx = (pIdx+1) % phrases.length; }
+    }
+    setTimeout(typeLoop, deleting ? 35 : 65);
+  }
+  if(typedEl) typeLoop();
+
+  // ---------- scroll reveal ----------
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); } });
+  }, {threshold:0.15});
+  revealEls.forEach(el => io.observe(el));
+
+  // ---------- project card tilt ----------
+  document.querySelectorAll('#projects .card').forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      card.style.transform = `perspective(600px) rotateX(${-y*6}deg) rotateY(${x*6}deg) translateY(-4px)`;
+    });
+    card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+  });
+
+  // ---------- live logistic regression playground (TF-Playground style) ----------
+  (function(){
+    const mlCanvas = document.getElementById('mlCanvas');
+    const mctx = mlCanvas.getContext('2d');
+    const lossCanvas = document.getElementById('lossCanvas');
+    const lctx = lossCanvas.getContext('2d');
+    const statusEl = document.getElementById('mlStatus');
+    const wLine1 = document.getElementById('wLine1');
+    const wLine2 = document.getElementById('wLine2');
+    const w1ValEl = document.getElementById('w1Val');
+    const w2ValEl = document.getElementById('w2Val');
+    const bValEl = document.getElementById('bVal');
+    const epochValEl = document.getElementById('epochVal');
+    const lossValEl = document.getElementById('lossVal');
+
+    let pts = []; // {x, y, label} in pixel space, label 0 = A(orange), 1 = B(blue)
+    let w1=0, w2=0, b=0;
+    let training = false, epoch = 0;
+    let lossHistory = [];
+    const ORANGE = '#F2994A', BLUE = '#4C8DF6';
+
+    function fitCanvas(){
+      const rect = mlCanvas.getBoundingClientRect();
+      mlCanvas.width = rect.width * devicePixelRatio;
+      mlCanvas.height = rect.height * devicePixelRatio;
+      mctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+
+      const lr = lossCanvas.getBoundingClientRect();
+      lossCanvas.width = lr.width * devicePixelRatio;
+      lossCanvas.height = lr.height * devicePixelRatio;
+      lctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+
+      renderML();
+      renderLoss();
+    }
+
+    function toNorm(px, py){
+      const r = mlCanvas.getBoundingClientRect();
+      return [ (px/r.width)*2 - 1, (py/r.height)*2 - 1 ];
+    }
+
+    function sigmoid(z){ return 1/(1+Math.exp(-z)); }
+
+    function renderML(){
+      const r = mlCanvas.getBoundingClientRect();
+      mctx.clearRect(0,0,r.width,r.height);
+
+      // faint TF-playground style grid
+      mctx.strokeStyle = 'rgba(255,255,255,0.04)';
+      mctx.lineWidth = 1;
+      for(let gx=0; gx<=r.width; gx+=r.width/10){
+        mctx.beginPath(); mctx.moveTo(gx,0); mctx.lineTo(gx,r.height); mctx.stroke();
+      }
+      for(let gy=0; gy<=r.height; gy+=r.height/10){
+        mctx.beginPath(); mctx.moveTo(0,gy); mctx.lineTo(r.width,gy); mctx.stroke();
+      }
+
+      // background tint from current decision function — orange/blue diverging, TF-playground signature
+      if(epoch > 0){
+        const step = 8;
+        for(let px=0; px<r.width; px+=step){
+          for(let py=0; py<r.height; py+=step){
+            const [nx, ny] = toNorm(px+step/2, py+step/2);
+            const prob = sigmoid(w1*nx + w2*ny + b);
+            const t = Math.abs(prob-0.5)*2;
+            mctx.fillStyle = prob > 0.5
+              ? `rgba(242,153,74,${0.05 + 0.16*t})`
+              : `rgba(76,141,246,${0.05 + 0.16*t})`;
+            mctx.fillRect(px, py, step, step);
+          }
+        }
+        // decision boundary line: w1*x + w2*y + b = 0  ->  y = -(w1*x+b)/w2
+        if(Math.abs(w2) > 1e-6){
+          mctx.beginPath();
+          mctx.strokeStyle = 'rgba(232,238,244,0.9)';
+          mctx.lineWidth = 2;
+          for(let px=0; px<=r.width; px+=4){
+            const [nx] = toNorm(px, 0);
+            const ny = -(w1*nx + b)/w2;
+            const py = ((ny+1)/2) * r.height;
+            px === 0 ? mctx.moveTo(px, py) : mctx.lineTo(px, py);
+          }
+          mctx.stroke();
+        }
+      }
+
+      pts.forEach(p => {
+        mctx.beginPath();
+        mctx.arc(p.x, p.y, 6, 0, Math.PI*2);
+        mctx.fillStyle = p.label === 0 ? ORANGE : BLUE;
+        mctx.fill();
+        mctx.strokeStyle = 'rgba(8,12,18,0.7)';
+        mctx.lineWidth = 1.5;
+        mctx.stroke();
+      });
+    }
+
+    function renderLoss(){
+      const r = lossCanvas.getBoundingClientRect();
+      lctx.clearRect(0,0,r.width,r.height);
+      if(lossHistory.length < 2) return;
+      const maxLoss = Math.max(...lossHistory, 0.01);
+      lctx.beginPath();
+      lctx.strokeStyle = '#5EEAD4';
+      lctx.lineWidth = 1.5;
+      lossHistory.forEach((l, i) => {
+        const x = (i/(lossHistory.length-1)) * r.width;
+        const y = r.height - (l/maxLoss) * (r.height-6) - 3;
+        i === 0 ? lctx.moveTo(x,y) : lctx.lineTo(x,y);
+      });
+      lctx.stroke();
+    }
+
+    function updateNetDiagram(){
+      // line thickness ~ |weight|, color = sign (orange positive, blue negative) — TF-playground convention
+      const clamp = v => Math.max(0.5, Math.min(6, Math.abs(v)*2.5));
+      wLine1.setAttribute('stroke-width', clamp(w1));
+      wLine1.setAttribute('stroke', w1 >= 0 ? ORANGE : BLUE);
+      wLine2.setAttribute('stroke-width', clamp(w2));
+      wLine2.setAttribute('stroke', w2 >= 0 ? ORANGE : BLUE);
+      w1ValEl.textContent = w1.toFixed(2);
+      w2ValEl.textContent = w2.toFixed(2);
+      bValEl.textContent = b.toFixed(2);
+      epochValEl.textContent = epoch;
+    }
+
+    function addPoint(e, label){
+      e.preventDefault();
+      const r = mlCanvas.getBoundingClientRect();
+      const x = (e.clientX ?? (e.touches && e.touches[0].clientX)) - r.left;
+      const y = (e.clientY ?? (e.touches && e.touches[0].clientY)) - r.top;
+      pts.push({x, y, label});
+      const a = pts.filter(p=>p.label===0).length, bcount = pts.filter(p=>p.label===1).length;
+      statusEl.textContent = `points → A: ${a}  B: ${bcount}  ${a>=2 && bcount>=2 ? '— ready to train' : '— add a few more of each'}`;
+      renderML();
+    }
+
+    mlCanvas.addEventListener('click', (e) => addPoint(e, 0));
+    mlCanvas.addEventListener('contextmenu', (e) => addPoint(e, 1));
+
+    function trainStep(){
+      const lr = 0.15;
+      let gw1=0, gw2=0, gb=0, lossSum=0;
+      pts.forEach(p => {
+        const [nx, ny] = toNorm(p.x, p.y);
+        const pred = Math.min(Math.max(sigmoid(w1*nx + w2*ny + b), 1e-7), 1-1e-7);
+        const err = pred - p.label;
+        gw1 += err*nx; gw2 += err*ny; gb += err;
+        lossSum += -(p.label*Math.log(pred) + (1-p.label)*Math.log(1-pred));
+      });
+      const n = pts.length;
+      w1 -= lr*gw1/n; w2 -= lr*gw2/n; b -= lr*gb/n;
+      epoch++;
+      const loss = lossSum/n;
+      lossHistory.push(loss);
+      if(lossHistory.length > 200) lossHistory.shift();
+      lossValEl.textContent = loss.toFixed(3);
+    }
+
+    function trainLoop(){
+      if(!training) return;
+      for(let i=0;i<3;i++) trainStep();
+      renderML();
+      renderLoss();
+      updateNetDiagram();
+      statusEl.textContent = `epoch: ${epoch}  —  training…`;
+      if(epoch < 400){ requestAnimationFrame(trainLoop); }
+      else { training = false; statusEl.textContent = `epoch: ${epoch}  —  converged ✓`; }
+    }
+
+    document.getElementById('trainBtn').addEventListener('click', () => {
+      if(pts.filter(p=>p.label===0).length < 2 || pts.filter(p=>p.label===1).length < 2){
+        statusEl.textContent = 'add at least 2 points of each class first'; return;
+      }
+      w1=0; w2=0; b=0; epoch=0; training = true; lossHistory = [];
+      trainLoop();
+    });
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      pts = []; w1=0; w2=0; b=0; epoch=0; training=false; lossHistory=[];
+      statusEl.textContent = 'place a few points of each class to begin';
+      renderML(); renderLoss(); updateNetDiagram();
+    });
+
+    window.addEventListener('resize', fitCanvas);
+    fitCanvas();
+    updateNetDiagram();
+  })();
+</script>
+
+</body>
+</html>
